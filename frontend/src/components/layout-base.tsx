@@ -5,7 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
+import { AcaoUsuario } from "@/features/autenticacao/acao-usuario";
 
 const LINKS_NAVEGACAO = [
   { href: "/", rotulo: "Início" },
@@ -38,9 +39,7 @@ export function LayoutBase({ children }: { children: ReactNode }) {
           </Link>
         </div>
 
-        <Link href="/login" className={buttonVariants({ size: "sm" })}>
-          Entrar
-        </Link>
+        <AcaoUsuario />
       </header>
 
       <div className="flex flex-1">

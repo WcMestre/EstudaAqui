@@ -57,7 +57,9 @@ test("pedir o link, ler o e-mail, redefinir a senha e entrar com a nova senha", 
   await expect(page).toHaveURL(/\/login$/);
 
   await entrar(page, email, NOVA_SENHA);
-  await expect(page.getByText(`Você entrou como ${nome}.`)).toBeVisible();
+  // Issue [1.1]: entrar leva à área do papel, e o cabeçalho mostra quem entrou.
+  await expect(page).toHaveURL(/\/aluno$/);
+  await expect(page.getByText(nome)).toBeVisible();
 
   // A senha antiga não funciona mais.
   await entrar(page, email, senhaAntiga);

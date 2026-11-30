@@ -58,7 +58,8 @@ def main() -> None:
                     nome=dados["nome"],
                     email=dados["email"],
                     senha_hash=gerar_hash_senha(dados["senha"]),
-                    papel="aluno",
+                    papel=dados.get("papel", "aluno"),
+                    ativo=dados.get("ativo", True),
                 )
             )
         sessao.commit()

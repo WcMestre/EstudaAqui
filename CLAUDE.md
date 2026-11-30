@@ -63,6 +63,15 @@ Estas regras valem em **toda** a aplicação e **devem ser garantidas no back-en
 
 Tipos de conteúdo: aviso/texto, arquivo, vídeo, link externo, questionário (múltipla escolha, V/F, escrita), entrega de arquivo para avaliação.
 
+## Sessão, listagens e agendamento (issues [1.1], [1.9] e [2.8])
+
+Guias de uso em [docs/tecnico/autenticacao-listagens-agendamento.md](docs/tecnico/autenticacao-listagens-agendamento.md). Resumo do que vale para todo o projeto:
+
+- **Proteger uma rota da API:** `Depends(usuario_atual)` (exige login) ou `Depends(exigir_papel("admin"))` (exige o papel; senão 403). Sem cookie a resposta é `nao_autenticado`; cookie que não vale mais (vencido, conta inativada, senha trocada) é `sessao_expirada` — o front mostra o aviso e volta ao login.
+- **Front:** `proxy.ts` (no Next 16 o antigo `middleware.ts`) manda quem não tem sessão para `/login`. Telas públicas ficam em `ROTAS_PUBLICAS` (`features/autenticacao/acesso.ts`); **toda tela nova é protegida por padrão**. "Quem está logado" vem de `useUsuarioAtual()`.
+- **Listagens do administrador:** parâmetros `busca`, `ativo` (`ativos` padrão | `inativos` | `todos`), `pagina`, `tamanho` (máx. 100) e resposta `{itens, total, pagina, tamanho}` via `app/listagem.py`. A busca ignora acentos e maiúsculas (`f_unaccent`). **Toda coluna pesquisável ganha índice** com `criar_indice_busca` (`app/busca_indices.py`) na migration que cria a tabela.
+- **Agendar publicação:** o aluno só vê conteúdo com `visivel = true AND (publicar_em IS NULL OR publicar_em <= now())`. Essa regra existe **num só lugar**, `filtro_visivel_para_aluno` (`app/agendamento.py`); consultas do aluno ([3.2], [3.4], [3.5]) não devem reescrevê-la. `publicar_em` fica em UTC (`timestamptz`); o que a pessoa informa e vê é o horário de Brasília; data no passado é recusada pelo back-end.
+
 ## Roadmap (resumo — detalhes em docs/ESCOPO.md)
 
 1. Acesso e cadastros base (login, professores, matérias, turmas, alunos)

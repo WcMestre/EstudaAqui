@@ -1,7 +1,10 @@
-# PROVISÓRIO: substituir pela implementação da issue [1.1]
-"""Regras do login. Sem limite de tentativas: isso é entrega da issue [1.1]."""
+"""Regras do login (issue [1.1]).
 
-from sqlalchemy import select
+E-mail inexistente, senha errada e usuário inativo recebem a MESMA resposta:
+quem tenta entrar não descobre se a conta existe.
+"""
+
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.erros import ErroAPI
@@ -14,7 +17,10 @@ def credenciais_invalidas() -> ErroAPI:
 
 
 def autenticar(sessao: Session, email: str, senha: str) -> Usuario:
-    usuario = sessao.scalar(select(Usuario).where(Usuario.email == email))
+    # Mesma regra do 1.2: o e-mail não diferencia maiúsculas de minúsculas.
+    usuario = sessao.scalar(
+        select(Usuario).where(func.lower(Usuario.email) == email.strip().lower())
+    )
     # Verifica a senha mesmo sem usuário, para o tempo de resposta ser igual.
     senha_ok = verificar_senha(senha, usuario.senha_hash if usuario else HASH_FICTICIO)
     if usuario is None or not senha_ok or not usuario.ativo:

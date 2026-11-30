@@ -1,4 +1,3 @@
-# PROVISÓRIO: substituir pela implementação da issue [1.1]
 """Tabela `usuarios`, conforme a especificação da issue [1.1]."""
 
 from datetime import datetime

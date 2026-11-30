@@ -1,4 +1,3 @@
-# PROVISÓRIO: substituir pela implementação da issue [1.1]
 """Sessão do usuário: JWT de curta duração guardado em cookie.
 
 - HttpOnly: o JavaScript da página não consegue ler o cookie (protege de XSS).

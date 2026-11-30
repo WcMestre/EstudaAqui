@@ -4,12 +4,21 @@ import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { EstadoVazio } from "@/components/ui/estado-vazio";
+import { SelectNativo } from "@/components/ui/select-nativo";
+import { textoTotal } from "@/lib/formatacao";
 
 export type ColunaTabela<T> = {
   cabecalho: string;
   render: (item: T) => ReactNode;
 };
 
+/**
+ * Tabela com paginação. Dois modos:
+ * - no navegador (padrão): `itens` traz TODOS os itens e a tabela os divide em páginas;
+ * - no servidor (issue [1.9]): com `totalItens`, `itens` traz só os da página atual
+ *   (a API já paginou) e `totalItens` é o total de resultados da busca.
+ * Com `aoMudarTamanho`, aparece a escolha de "Por página" (a API aceita até 100).
+ */
 export function TabelaPaginada<T>({
   itens,
   colunas,
@@ -17,6 +26,9 @@ export function TabelaPaginada<T>({
   pagina,
   itensPorPagina = 5,
   aoMudarPagina,
+  totalItens,
+  aoMudarTamanho,
+  tamanhosDisponiveis = [10, 20, 50, 100],
   vazioTitulo = "Nenhum registro encontrado",
   vazioDescricao = "Não há itens para exibir no momento.",
 }: {
@@ -26,17 +38,23 @@ export function TabelaPaginada<T>({
   pagina: number;
   itensPorPagina?: number;
   aoMudarPagina: (novaPagina: number) => void;
+  totalItens?: number;
+  aoMudarTamanho?: (novoTamanho: number) => void;
+  tamanhosDisponiveis?: readonly number[];
   vazioTitulo?: string;
   vazioDescricao?: string;
 }) {
-  if (itens.length === 0) {
+  const noServidor = totalItens !== undefined;
+  const total = noServidor ? totalItens : itens.length;
+
+  if (total === 0) {
     return <EstadoVazio titulo={vazioTitulo} descricao={vazioDescricao} />;
   }
 
-  const totalPaginas = Math.max(1, Math.ceil(itens.length / itensPorPagina));
+  const totalPaginas = Math.max(1, Math.ceil(total / itensPorPagina));
   const paginaSegura = Math.min(Math.max(1, pagina), totalPaginas);
   const inicio = (paginaSegura - 1) * itensPorPagina;
-  const itensDaPagina = itens.slice(inicio, inicio + itensPorPagina);
+  const itensDaPagina = noServidor ? itens : itens.slice(inicio, inicio + itensPorPagina);
 
   return (
     <div className="grid gap-3">
@@ -67,9 +85,24 @@ export function TabelaPaginada<T>({
 
       <div className="flex items-center justify-between gap-2 text-sm text-muted-foreground">
         <span>
-          Página {paginaSegura} de {totalPaginas}
+          {textoTotal(total)} · Página {paginaSegura} de {totalPaginas}
         </span>
-        <div className="flex gap-2">
+        <div className="flex items-center gap-2">
+          {aoMudarTamanho && (
+            <label className="flex items-center gap-2">
+              Por página
+              <SelectNativo
+                value={itensPorPagina}
+                onChange={(evento) => aoMudarTamanho(Number(evento.target.value))}
+              >
+                {tamanhosDisponiveis.map((tamanho) => (
+                  <option key={tamanho} value={tamanho}>
+                    {tamanho}
+                  </option>
+                ))}
+              </SelectNativo>
+            </label>
+          )}
           <Button
             type="button"
             variant="outline"

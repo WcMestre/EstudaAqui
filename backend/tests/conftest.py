@@ -65,6 +65,14 @@ def tabelas_vazias(banco_de_testes):
     yield
 
 
+@pytest.fixture(autouse=True)
+def limites_de_login_zerados():
+    """Cada teste começa com os contadores de tentativas de login zerados."""
+    from app.modulos.autenticacao.limite_tentativas import reiniciar_limites
+
+    reiniciar_limites()
+
+
 @pytest.fixture
 def cliente():
     """Cliente HTTP que conversa com a API sem subir servidor.

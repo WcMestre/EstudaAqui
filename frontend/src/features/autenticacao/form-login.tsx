@@ -1,9 +1,9 @@
-// PROVISÓRIO: substituir pela implementação da issue [1.1]
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -11,7 +11,10 @@ import { z } from "zod";
 import { CampoFormulario } from "@/components/campo-formulario";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { enviarParaApi } from "@/lib/api/cliente";
+
+import { entrar } from "./api";
+import { destinoAposLogin } from "./areas";
+import { CHAVE_USUARIO_ATUAL } from "./constantes";
 
 const esquemaLogin = z.object({
   email: z
@@ -21,34 +24,42 @@ const esquemaLogin = z.object({
   senha: z.string().min(1, { error: "Informe sua senha." }),
 });
 type DadosLogin = z.infer<typeof esquemaLogin>;
-type UsuarioLogado = { id: number; nome: string; email: string; papel: string };
 
 export function FormLogin() {
+  const router = useRouter();
+  const parametros = useSearchParams();
+  const clienteQuery = useQueryClient();
   const [mostrarSenha, setMostrarSenha] = useState(false);
+
   const formulario = useForm<DadosLogin>({
     resolver: zodResolver(esquemaLogin),
     defaultValues: { email: "", senha: "" },
   });
   const login = useMutation({
-    mutationFn: (dados: DadosLogin) => enviarParaApi<UsuarioLogado>("/api/v1/auth/login", dados),
+    mutationFn: entrar,
+    onSuccess: (usuario) => {
+      // Já deixa "quem está logado" pronto para o cabeçalho, sem esperar outra chamada.
+      clienteQuery.setQueryData(CHAVE_USUARIO_ATUAL, usuario);
+      router.replace(destinoAposLogin(parametros.get("proximo"), usuario.papel));
+    },
   });
 
-  if (login.isSuccess) {
-    // Provisório: o redirecionamento por perfil é da issue [1.1]/[1.3].
-    return (
-      <Alert>
-        <AlertDescription>Você entrou como {login.data.nome}.</AlertDescription>
-      </Alert>
-    );
-  }
-
+  const sessaoExpirada = parametros.get("aviso") === "sessao-expirada";
+  const ocupado = login.isPending || login.isSuccess; // isSuccess: até a navegação terminar
   const erros = formulario.formState.errors;
+
   return (
     <form
       noValidate
       className="grid gap-4"
       onSubmit={formulario.handleSubmit((dados) => login.mutate(dados))}
     >
+      {sessaoExpirada && !login.isError && (
+        <Alert>
+          <AlertDescription>Sua sessão expirou. Entre novamente para continuar.</AlertDescription>
+        </Alert>
+      )}
+
       <CampoFormulario
         id="email"
         rotulo="E-mail"
@@ -77,8 +88,8 @@ export function FormLogin() {
         </Alert>
       )}
 
-      <Button type="submit" disabled={login.isPending}>
-        {login.isPending ? "Entrando..." : "Entrar"}
+      <Button type="submit" disabled={ocupado}>
+        {ocupado ? "Entrando..." : "Entrar"}
       </Button>
       <Link href="/esqueci-senha" className={buttonVariants({ variant: "link" })}>
         Esqueci minha senha

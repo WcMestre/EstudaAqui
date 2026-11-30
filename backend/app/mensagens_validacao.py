@@ -47,4 +47,9 @@ def traduzir_erro(erro: dict[str, Any]) -> str:
         return f"O campo '{campo}' é obrigatório."
     if tipo == "string_type":
         return f"O campo '{campo}' deve ser um texto."
+    contexto = erro.get("ctx") or {}
+    if tipo == "greater_than_equal" and "ge" in contexto:
+        return f"O campo '{campo}' deve ser no mínimo {contexto['ge']}."
+    if tipo == "less_than_equal" and "le" in contexto:
+        return f"O campo '{campo}' deve ser no máximo {contexto['le']}."
     return f"O campo '{campo}' tem um valor inválido."

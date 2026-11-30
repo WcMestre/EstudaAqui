@@ -1,4 +1,3 @@
-# PROVISÓRIO: substituir pela implementação da issue [1.1]
 """Hash de senha com Argon2 (argon2-cffi). A senha pura nunca é guardada."""
 
 from argon2 import PasswordHasher
