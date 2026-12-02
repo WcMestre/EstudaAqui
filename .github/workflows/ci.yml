@@ -31,14 +31,12 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     env:
-      POSTGRES_USER: estudaaqui
-      POSTGRES_PASSWORD: estudaaqui_ci
-      POSTGRES_DB: estudaaqui
-      POSTGRES_HOST: localhost
-      POSTGRES_PORT: "5432"
-      DATABASE_URL: postgresql://estudaaqui:estudaaqui_ci@localhost:5432/estudaaqui
+      DATABASE_URL: postgresql+psycopg://estudaaqui:estudaaqui_ci@localhost:5432/estudaaqui
+      # Banco usado pelo pytest (criado sozinho pelos testes).
+      DATABASE_URL_TESTE: postgresql+psycopg://estudaaqui:estudaaqui_ci@localhost:5432/estudaaqui_teste
       JWT_SEGREDO: segredo-apenas-para-ci
-      UPLOADS_DIR: ./uploads
+      ADMIN_EMAIL: admin@example.com
+      ADMIN_SENHA: senha-apenas-para-ci
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -49,6 +47,11 @@ jobs:
         run: uv sync --frozen
       - name: Lint
         run: uv run ruff check . && uv run ruff format --check .
+      - name: Migrações do zero e seed (duas vezes, sem duplicar)
+        run: |
+          uv run alembic upgrade head
+          uv run python -m app.seed
+          uv run python -m app.seed
       - name: Testes
         run: uv run pytest
 

@@ -9,24 +9,48 @@ Contexto: projeto acadêmico (UNILAGO — Desenvolvimento de Sistemas WEB, P2). 
 | Camada | Tecnologia |
 |---|---|
 | Front-end | **Next.js** (React) |
-| Back-end | **Python** (framework a definir na Sprint 1; sugestão: FastAPI) |
+| Back-end | **Python 3.12 + FastAPI** (confirmado na [0.2]) · Uvicorn · SQLAlchemy 2.x · Alembic · Pydantic v2 · driver `psycopg` 3 |
 | Banco de dados | **PostgreSQL** |
 
-Estrutura planejada do repositório (criar conforme as sprints avançarem):
+Estrutura do repositório:
 
 ```
 EstudaAqui/
 ├── docs/        # documentação (ESCOPO.md e futuras)
 ├── frontend/    # aplicação Next.js
-├── backend/     # API Python
+├── backend/     # API Python (FastAPI)
 └── CLAUDE.md
 ```
 
+### Back-end: estrutura e convenções ([0.2])
+
+```
+backend/
+├── app/
+│   ├── main.py        # cria o FastAPI, registra tratadores de erro e roteadores
+│   ├── config.py      # configuração lida de variáveis de ambiente / .env
+│   ├── banco.py       # engine, sessão (obter_sessao) e ModeloBase
+│   ├── erros.py       # formato padrão de erro (ErroAPI e atalhos)
+│   ├── modelos.py     # importa os modelos de todos os módulos (Alembic e testes)
+│   ├── seed.py        # carga inicial: administrador
+│   └── modulos/<nome>/{rotas,servico,modelos,schemas}.py
+├── migracoes/versions/  # migrações do Alembic (0001, 0002...)
+├── scripts/             # utilitários (ex.: preparação do banco e2e)
+└── tests/
+```
+
+- **Módulo novo** (`app/modulos/<nome>/`): `rotas.py` (só HTTP: valida entrada, chama o serviço), `servico.py` (regras de negócio e permissões), `modelos.py` (tabelas), `schemas.py` (entrada/saída Pydantic). Depois: importe o `modelos.py` em `app/modelos.py`, registre o `roteador` em `app/main.py` (prefixo `/api/v1/<nome>`) e gere a migração.
+- **Toda tabela** herda de `ModeloBase` (`app/banco.py`): `id`, `criado_em`, `atualizado_em` e `ativo`. Exclusão é **lógica** (`ativo = false`), nunca `DELETE`. Um teste (`tests/test_convencoes.py`) falha se alguma tabela fugir disso ou se modelos e migrações divergirem.
+- **Erros**: sempre `{"codigo": "...", "mensagem": "..."}` (mensagem em português). Nas regras de negócio levante os atalhos de `app/erros.py` (`requisicao_invalida` 400, `nao_autenticado` 401, `acesso_negado` 403, `nao_encontrado` 404, `conflito` 409, `dados_invalidos` 422, `servico_indisponivel` 503); nunca monte o JSON na mão. Falhas inesperadas viram 500 `erro_interno` sem detalhes técnicos.
+- **Permissões** são verificadas no serviço/dependências do back-end, nunca só no front (ver invariantes abaixo).
+- **Configuração**: só por variáveis de ambiente (`app/config.py`); toda variável nova entra no `.env.example`. Segredo nunca é versionado.
+- **Rota de saúde**: `GET /api/v1/saude` → 200 `{"status":"ok"}` com o banco conectado; 503 (`banco_indisponivel`) sem ele.
+
 ## Comandos
 
-> **Provisório:** a estrutura atual veio da issue [1.2] (recuperação de senha) antes das bases do projeto. Os comandos marcados com [0.1], [0.2] ou [0.3] serão confirmados ou substituídos por essas issues.
+> Os comandos marcados [0.1] e [0.3] ainda dependem dessas issues serem confirmadas; os marcados [0.2] foram implementados e verificados.
 
-**Gerenciador de dependências do back-end: `uv`** (uma das opções da [0.2]). Instala o Python 3.12 fixado em `backend/.python-version` e trava as versões em `backend/uv.lock`, para todos rodarem exatamente o mesmo ambiente.
+**Gerenciador de dependências do back-end: `uv`** (escolhido na [0.2]; não usamos Poetry). Instala o Python 3.12 fixado em `backend/.python-version` e trava as versões em `backend/uv.lock`, para todos rodarem exatamente o mesmo ambiente.
 
 Pré-requisitos: Docker, [`uv`](https://docs.astral.sh/uv/) e Node 20 (`frontend/.nvmrc`).
 
@@ -37,8 +61,9 @@ Pré-requisitos: Docker, [`uv`](https://docs.astral.sh/uv/) e Node 20 (`frontend
 | Back: instalar | `cd backend && uv sync` | [0.2] |
 | Back: migrar o banco | `uv run alembic upgrade head` | [0.2] |
 | Back: criar migração | `uv run alembic revision --autogenerate -m "descricao"` | [0.2] |
-| Back: rodar | `uv run uvicorn app.main:app --reload` (documentação em http://localhost:8000/docs) | [0.2] |
-| Back: testar | `uv run pytest` (usa o banco `estudaaqui_teste`, criado sozinho) | [0.2] |
+| Back: criar o administrador (seed) | defina `ADMIN_EMAIL`, `ADMIN_SENHA` (e `ADMIN_NOME`) no `.env` e rode `uv run python -m app.seed` — pode repetir, não duplica nem troca a senha | [0.2] |
+| Back: rodar | `uv run uvicorn app.main:app --reload` (documentação interativa em http://localhost:8000/docs; saúde em http://localhost:8000/api/v1/saude) | [0.2] |
+| Back: testar | `uv run pytest` (usa o banco `estudaaqui_teste`, criado sozinho, e `estudaaqui_teste_migracoes`, descartável; exige o Postgres do `docker compose up -d`) | [0.2] |
 | Back: lint e formatação | `uv run ruff check . && uv run ruff format --check .` | [0.2] |
 | Front: instalar | `cd frontend && npm ci` | [0.3] |
 | Front: rodar | `npm run dev` (http://localhost:3000) | [0.3] |
