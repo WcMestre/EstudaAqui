@@ -41,14 +41,14 @@ def main() -> None:
     command.upgrade(Config(str(PASTA_BACKEND / "alembic.ini")), "head")
 
     # Importados só depois das migrações, para usar a mesma configuração.
-    from app.banco import SessaoLocal, engine
+    import app.modelos  # noqa: F401
+    from app.banco import Base, SessaoLocal, engine
     from app.modulos.usuarios.modelos import Usuario
     from app.modulos.usuarios.seguranca import gerar_hash_senha
 
+    tabelas = ", ".join(f'"{tabela.name}"' for tabela in Base.metadata.sorted_tables)
     with engine.begin() as conexao:
-        conexao.execute(
-            text("TRUNCATE tokens_redefinicao_senha, usuarios RESTART IDENTITY CASCADE")
-        )
+        conexao.execute(text(f"TRUNCATE {tabelas} RESTART IDENTITY CASCADE"))
 
     usuarios = json.loads(sys.argv[1]) if len(sys.argv) > 1 else []
     with SessaoLocal() as sessao:

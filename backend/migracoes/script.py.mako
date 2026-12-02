@@ -1,4 +1,3 @@
-# PROVISÓRIO: substituir pela implementação da issue [0.2]
 """${message}
 
 Revision ID: ${up_revision}

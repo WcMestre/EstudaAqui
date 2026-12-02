@@ -29,7 +29,7 @@ from sqlalchemy.engine import make_url  # noqa: E402
 PASTA_BACKEND = Path(__file__).resolve().parents[1]
 
 
-def _criar_banco_se_nao_existir(url: str) -> None:
+def criar_banco_se_nao_existir(url: str) -> None:
     url_banco = make_url(url)
     servidor = create_engine(url_banco.set(database="postgres"), isolation_level="AUTOCOMMIT")
     with servidor.connect() as conexao:
@@ -48,7 +48,7 @@ def banco_de_testes():
     from alembic import command
     from alembic.config import Config
 
-    _criar_banco_se_nao_existir(URL_BANCO_TESTE)
+    criar_banco_se_nao_existir(URL_BANCO_TESTE)
     command.upgrade(Config(str(PASTA_BACKEND / "alembic.ini")), "head")
     yield
 
@@ -56,12 +56,24 @@ def banco_de_testes():
 @pytest.fixture(autouse=True)
 def tabelas_vazias(banco_de_testes):
     """Começa cada teste com as tabelas vazias."""
-    from app.banco import engine
+    from sqlalchemy import inspect
 
-    with engine.begin() as conexao:
-        conexao.execute(
-            text("TRUNCATE tokens_redefinicao_senha, usuarios RESTART IDENTITY CASCADE")
+    import app.modelos  # noqa: F401  (registra todas as tabelas no metadata)
+    from app.banco import Base, engine
+
+    sem_migracao = {t.name for t in Base.metadata.sorted_tables} - set(
+        inspect(engine).get_table_names()
+    )
+    if sem_migracao:
+        pytest.fail(
+            f"Tabelas sem migração: {sorted(sem_migracao)}. "
+            'Gere com: uv run alembic revision --autogenerate -m "descricao"',
+            pytrace=False,
         )
+
+    tabelas = ", ".join(f'"{tabela.name}"' for tabela in Base.metadata.sorted_tables)
+    with engine.begin() as conexao:
+        conexao.execute(text(f"TRUNCATE {tabelas} RESTART IDENTITY CASCADE"))
     yield
 
 

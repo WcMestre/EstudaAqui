@@ -1,4 +1,3 @@
-# PROVISÓRIO: substituir pela implementação da issue [0.2]
 """Configuração do Alembic: usa a mesma URL e os mesmos modelos da API."""
 
 from logging.config import fileConfig
@@ -6,9 +5,7 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import create_engine
 
-# Importar os modelos registra as tabelas no metadata (usado pelo autogenerate).
-import app.modulos.recuperacao_senha.modelos
-import app.modulos.usuarios.modelos  # noqa: F401
+import app.modelos  # noqa: F401  (registra as tabelas no metadata, usado pelo autogenerate)
 from app.banco import Base
 from app.config import configuracoes
 
@@ -28,12 +25,15 @@ def rodar_offline() -> None:
 
 
 def rodar_online() -> None:
-    engine = create_engine(configuracoes.database_url)
+    # Os testes passam o próprio engine (outro banco) por config.attributes.
+    engine_externo = context.config.attributes.get("engine")
+    engine = engine_externo or create_engine(configuracoes.database_url)
     with engine.connect() as conexao:
         context.configure(connection=conexao, target_metadata=target_metadata)
         with context.begin_transaction():
             context.run_migrations()
-    engine.dispose()
+    if engine_externo is None:
+        engine.dispose()
 
 
 if context.is_offline_mode():

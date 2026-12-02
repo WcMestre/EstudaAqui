@@ -1,4 +1,3 @@
-# PROVISÓRIO: substituir pela implementação da issue [0.2]
 """Conexão com o PostgreSQL e base comum de todas as tabelas."""
 
 from collections.abc import Iterator
@@ -9,7 +8,13 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sess
 
 from app.config import configuracoes
 
-engine = create_engine(configuracoes.database_url, pool_pre_ping=True)
+# connect_timeout evita que a rota de saúde (e qualquer requisição) fique
+# pendurada por muito tempo quando o banco está fora do ar.
+engine = create_engine(
+    configuracoes.database_url,
+    pool_pre_ping=True,
+    connect_args={"connect_timeout": 5},
+)
 SessaoLocal = sessionmaker(engine, expire_on_commit=False)
 
 
