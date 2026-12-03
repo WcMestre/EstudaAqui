@@ -36,7 +36,7 @@ jobs:
       POSTGRES_DB: estudaaqui
       POSTGRES_HOST: localhost
       POSTGRES_PORT: "5432"
-      DATABASE_URL: postgresql://estudaaqui:estudaaqui_ci@localhost:5432/estudaaqui
+      DATABASE_URL: postgresql+psycopg://estudaaqui:estudaaqui_ci@localhost:5432/estudaaqui
       JWT_SEGREDO: segredo-apenas-para-ci
       UPLOADS_DIR: ./uploads
     steps:
@@ -50,6 +50,8 @@ jobs:
       - name: Lint
         run: uv run ruff check . && uv run ruff format --check .
       - name: Testes
+        env:
+          DATABASE_URL_TESTE: ${{ env.DATABASE_URL }}_teste
         run: uv run pytest
 
   frontend:
