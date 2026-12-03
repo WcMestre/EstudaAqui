@@ -39,6 +39,7 @@ Pré-requisitos: Docker, [`uv`](https://docs.astral.sh/uv/) e Node 20 (`frontend
 | Back: criar migração | `uv run alembic revision --autogenerate -m "descricao"` | [0.2] |
 | Back: rodar | `uv run uvicorn app.main:app --reload` (documentação em http://localhost:8000/docs) | [0.2] |
 | Back: testar | `uv run pytest` (usa o banco `estudaaqui_teste`, criado sozinho) | [0.2] |
+| Back: testes unitários isolados | `uv run pytest tests/unitarios` (dispensa PostgreSQL e Docker) | [1.4] |
 | Back: lint e formatação | `uv run ruff check . && uv run ruff format --check .` | [0.2] |
 | Front: instalar | `cd frontend && npm ci` | [0.3] |
 | Front: rodar | `npm run dev` (http://localhost:3000) | [0.3] |
@@ -60,6 +61,7 @@ Estas regras valem em **toda** a aplicação e **devem ser garantidas no back-en
 6. Todo conteúdo/atividade é publicado para **turmas escolhidas** (subconjunto das turmas que cursam a matéria).
 7. Cadastros com histórico são **inativados**, não excluídos (exclusão lógica).
 8. Aluno só vê a **própria** nota, resposta e devolutiva.
+9. Professores cadastrados com **senha provisória** só acessam sua área após trocar a senha e entrar novamente. Inativar um professor revoga as sessões já abertas.
 
 Tipos de conteúdo: aviso/texto, arquivo, vídeo, link externo, questionário (múltipla escolha, V/F, escrita), entrega de arquivo para avaliação.
 

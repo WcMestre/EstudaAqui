@@ -7,6 +7,7 @@ Site para **gestão de conhecimento**: professores publicam materiais e atividad
 ## Documentação
 
 - [Escopo do projeto e entregas por Sprint](docs/ESCOPO.md)
+- [Cadastro de professores — plano técnico da issue #8](docs/tecnico/cadastro-professores.md)
 - [Memória base do projeto (regras de negócio, stack e convenções)](CLAUDE.md)
 
 ## Status
