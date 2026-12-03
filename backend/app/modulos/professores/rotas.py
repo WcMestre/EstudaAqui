@@ -1,12 +1,11 @@
 from collections.abc import Callable
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Path, Query, Request, Response
+from fastapi import APIRouter, Depends, Path, Query, Response
 from sqlalchemy.orm import Session
 
 from app.banco import obter_sessao
-from app.config import configuracoes
-from app.erros import ErroAPI
+from app.modulos.autenticacao.csrf import verificar_origem
 from app.modulos.autenticacao.sessao import apagar_cookie_sessao
 from app.modulos.professores import servico
 from app.modulos.professores.schemas import (
@@ -21,11 +20,6 @@ from app.modulos.usuarios.modelos import Usuario
 
 Banco = Annotated[Session, Depends(obter_sessao)]
 Identificador = Annotated[int, Path(gt=0)]
-
-
-def verificar_origem(request: Request) -> None:
-    if request.headers.get("origin") != configuracoes.frontend_url:
-        raise ErroAPI(403, "origem_nao_permitida", "Origem da requisição não permitida.")
 
 
 def criar_rotas_administrativas(exigir_admin: Callable[..., Usuario]) -> APIRouter:
