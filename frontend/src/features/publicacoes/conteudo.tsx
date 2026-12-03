@@ -45,7 +45,7 @@ export function LinkExterno({ url, titulo }: { url: string; titulo: string }) {
   if (!destino) return <p>Link indisponível.</p>;
   return (
     <a
-      className="underline break-words"
+      className="inline-flex min-h-11 min-w-11 items-center underline break-words"
       href={destino.href}
       target="_blank"
       rel="noopener noreferrer"
