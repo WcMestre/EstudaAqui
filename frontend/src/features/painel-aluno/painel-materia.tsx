@@ -2,8 +2,11 @@
 
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
+import { useEffect } from "react";
 
 import { consultarApi, ErroApi } from "@/lib/api/cliente";
+import { BuscaConteudo } from "./busca-conteudo";
+import { DataPublicacao, TipoPublicacao } from "./metadados-publicacao";
 
 type Publicacao = {
   id: number;
@@ -17,39 +20,29 @@ type ConteudoMateria = {
   topicos: { titulo: string; publicacoes: Publicacao[] }[];
 };
 
-const formatos: Record<string, { icone: string; nome: string }> = {
-  aviso: { icone: "📣", nome: "Aviso" },
-  texto: { icone: "📄", nome: "Texto" },
-  arquivo: { icone: "📎", nome: "Arquivo" },
-  video: { icone: "🎬", nome: "Vídeo" },
-  link: { icone: "🔗", nome: "Link externo" },
-  questionario: { icone: "📝", nome: "Questionário" },
-  entrega: { icone: "📥", nome: "Entrega de arquivo" },
-};
-
-export function TipoPublicacao({ tipo }: { tipo: string }) {
-  const formato = formatos[tipo] ?? { icone: "📄", nome: "Publicação" };
-  return (
-    <span>
-      <span aria-hidden="true">{formato.icone}</span> {formato.nome}
-    </span>
-  );
-}
-
-export function DataPublicacao({ data }: { data: string }) {
-  return (
-    <time dateTime={data}>
-      {new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo" }).format(new Date(data))}
-    </time>
-  );
-}
-
 export function PainelMateria({ materiaId }: { materiaId: string }) {
   const conteudo = useQuery({
     queryKey: ["conteudo-materia", materiaId],
     queryFn: () => consultarApi<ConteudoMateria>(`/api/v1/aluno/materias/${materiaId}/conteudo`),
     retry: false,
+    gcTime: 0,
   });
+  const carregado = conteudo.isSuccess;
+  useEffect(() => {
+    if (!carregado) return;
+    function abrirPublicacao() {
+      const hash = window.location.hash;
+      if (!/^#publicacao-\d+$/.test(hash)) return;
+      const cartao = document.getElementById(hash.slice(1));
+      if (!cartao) return;
+      const topico = cartao.closest("details");
+      if (topico) topico.open = true;
+      cartao.scrollIntoView({ block: "start" });
+    }
+    abrirPublicacao();
+    window.addEventListener("hashchange", abrirPublicacao);
+    return () => window.removeEventListener("hashchange", abrirPublicacao);
+  }, [carregado, materiaId]);
   if (conteudo.isPending) return <p>Carregando matéria…</p>;
   if (conteudo.error)
     return (
@@ -66,6 +59,7 @@ export function PainelMateria({ materiaId }: { materiaId: string }) {
     <section className="space-y-4">
       <h1 className="text-3xl font-bold">{materia.nome}</h1>
       {materia.descricao && <p>{materia.descricao}</p>}
+      <BuscaConteudo materiaId={materiaId} />
       {topicos.length === 0 && <p>Nenhum conteúdo disponível.</p>}
       {topicos.map((topico, indice) => (
         <details key={`${indice}-${topico.titulo}`} open className="rounded-lg border p-4">
