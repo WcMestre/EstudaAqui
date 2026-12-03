@@ -7,9 +7,9 @@ Site para **gestão de conhecimento**: professores publicam materiais e atividad
 ## Documentação
 
 - [Escopo do projeto e entregas por Sprint](docs/ESCOPO.md)
-- [Cadastro de professores — plano técnico da issue #8](docs/tecnico/cadastro-professores.md)
+- [Integração de cadastro, publicações, materiais e painel do aluno](docs/tecnico/integracao-entregas.md)
 - [Memória base do projeto (regras de negócio, stack e convenções)](CLAUDE.md)
 
 ## Status
 
-Em planejamento — nenhum código implementado ainda.
+Em desenvolvimento. O guia de integração indica quais entregas estão preparadas e quais dependências faltam para disponibilizá-las.

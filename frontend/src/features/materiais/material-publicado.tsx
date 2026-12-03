@@ -14,7 +14,7 @@ type Material =
 // PDF ou vídeo passa pelo endpoint que reavalia as regras de acesso.
 export function MaterialPublicado({ material }: { material: Material }) {
   return (
-    <section className="grid min-w-0 gap-4 break-words">
+    <section className="grid min-w-0 gap-4 [overflow-wrap:anywhere]">
       <h3 className="font-semibold">{material.titulo}</h3>
       {material.tipo === "aviso" && <ConteudoFormatado html={material.conteudo} />}
       {material.tipo === "link" && <LinkExterno url={material.url} titulo={material.titulo} />}
@@ -34,7 +34,8 @@ export function MaterialPublicado({ material }: { material: Material }) {
   );
 }
 
-const estiloAcao = "inline-flex min-h-11 items-center underline";
+const estiloAcao =
+  "inline-flex min-h-11 min-w-11 max-w-full items-center underline [overflow-wrap:anywhere]";
 const tiposImagem = new Set(["image/avif", "image/gif", "image/jpeg", "image/png", "image/webp"]);
 
 function Arquivo({ arquivo }: { arquivo: ArquivoMaterial }) {
