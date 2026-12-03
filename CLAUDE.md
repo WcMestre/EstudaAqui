@@ -45,6 +45,7 @@ Pré-requisitos: Docker, [`uv`](https://docs.astral.sh/uv/) e Node 20 (`frontend
 | Front: testar | `npm test` (Vitest) | [0.3] |
 | Front: lint, tipos e formatação | `npm run lint && npm run typecheck && npm run format:check` | [0.3] |
 | Ponta a ponta | `npx playwright install --with-deps chromium` (uma vez) e `npm run test:e2e` — exige `docker compose up -d` e `uv` no PATH; usa as portas 3001/8001 e o banco `estudaaqui_e2e` | [0.3] |
+| Demonstração local de matérias, painel e busca | `uv run python -m scripts.demonstrar_materias` em `backend/`, com PostgreSQL local. Consulte o [roteiro da demonstração](docs/tecnico/demonstracao-materias.md) para preparar a senha e iniciar o front. | [1.5], [3.2], [3.4] |
 
 ## Domínio e regras de negócio (invariantes)
 
