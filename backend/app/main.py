@@ -8,6 +8,7 @@ from app.config import configuracoes
 from app.erros import registrar_tratadores_de_erro
 from app.modulos.autenticacao.rotas import roteador as rotas_autenticacao
 from app.modulos.materias.rotas import roteador as rotas_materias
+from app.modulos.painel_aluno.rotas import roteador as rotas_painel_aluno
 from app.modulos.recuperacao_senha.rotas import roteador as rotas_recuperacao_senha
 
 app = FastAPI(title="EstudaAqui API", version="0.1.0")
@@ -25,4 +26,5 @@ app.add_middleware(
 registrar_tratadores_de_erro(app)
 app.include_router(rotas_autenticacao)
 app.include_router(rotas_materias)
+app.include_router(rotas_painel_aluno)
 app.include_router(rotas_recuperacao_senha)
