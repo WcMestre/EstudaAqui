@@ -7,6 +7,7 @@ from alembic import context
 from sqlalchemy import create_engine
 
 # Importar os modelos registra as tabelas no metadata (usado pelo autogenerate).
+import app.modulos.materias.modelos
 import app.modulos.recuperacao_senha.modelos
 import app.modulos.usuarios.modelos  # noqa: F401
 from app.banco import Base
