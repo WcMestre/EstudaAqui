@@ -20,12 +20,16 @@ class Usuario(ModeloBase):
     __tablename__ = "usuarios"
     __table_args__ = (
         CheckConstraint("papel IN ('admin', 'professor', 'aluno')", name="papel_valido"),
+        # Matrícula é coisa de aluno: professor e administrador nunca têm.
+        CheckConstraint("papel = 'aluno' OR matricula IS NULL", name="matricula_so_de_aluno"),
     )
 
     nome: Mapped[str] = mapped_column(String(150))
     email: Mapped[str] = mapped_column(String(254), unique=True)
     senha_hash: Mapped[str] = mapped_column(String(255))
     papel: Mapped[str] = mapped_column(String(20))
+    # Issue [1.7]: só para alunos. Única entre todos os usuários; guardada em maiúsculas.
+    matricula: Mapped[str | None] = mapped_column(String(30), unique=True, default=None)
 
     # Adicionado pela issue [1.2] (recuperação de senha) e NÃO provisório:
     # momento da última troca de senha. Sessões (JWT) emitidas antes disso
