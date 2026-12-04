@@ -80,6 +80,15 @@ Tipos de conteúdo: aviso/texto, arquivo, vídeo, link externo, questionário (m
 - Não versionar segredos (`.env`, chaves, credenciais); fornecer um `.env.example` quando necessário.
 - Documento de escopo é **não técnico** e descreve entregas em nível de usuário; detalhes técnicos ficam neste arquivo ou em `docs/` separados.
 
+## Cadastro de alunos ([1.7])
+
+- **Aluno é um `Usuario` com `papel = 'aluno'`** e o campo `matricula` (única entre todos os usuários, guardada em **maiúsculas**; o banco recusa matrícula em quem não é aluno).
+- Rotas, só para administrador (`para_papel(Papel.ADMIN)` no roteador; professor e aluno recebem 403, sem login 401): `GET/POST /api/v1/admin/alunos`, `GET/PUT /api/v1/admin/alunos/{id}`, `PATCH /api/v1/admin/alunos/{id}/ativo`. Código em `backend/app/modulos/alunos/`; tela em `/admin/alunos` (`frontend/src/features/alunos/`).
+- E-mail duplicado (ignora maiúsculas) → 409 `email_duplicado`; matrícula duplicada → 409 `matricula_duplicada`. Id que não é de aluno → 404 `aluno_nao_encontrado`.
+- A senha provisória é definida pelo administrador (8 a 128 caracteres) e nunca volta nas respostas. Troca de senha pelo aluno: fluxo "esqueci minha senha" ([1.2]).
+- **Inativar** (`ativo = false`) barra o login e derruba sessões abertas; o cadastro e o histórico permanecem.
+- **Pendente (depende da [1.6])**: tabela `matriculas` (`aluno_id`, `turma_id`, chave composta), `PUT /api/v1/admin/alunos/{id}/turmas`, seleção de turmas no formulário e lista de alunos na tela da turma.
+
 ## Pontos em aberto (ver docs/ESCOPO.md §5 e §6)
 
 Perfil Administrador assumido; limites de upload; escala de notas; notificações por e-mail; visibilidade de colegas de turma.
