@@ -24,12 +24,20 @@ export class ErroApi extends Error {
 type CorpoDeErro = { codigo?: unknown; mensagem?: unknown };
 
 export async function enviarParaApi<Resposta>(caminho: string, corpo: unknown): Promise<Resposta> {
+  return consultarApi<Resposta>(caminho, "POST", corpo);
+}
+
+export async function consultarApi<Resposta>(
+  caminho: string,
+  metodo: "GET" | "POST" | "PUT" | "PATCH" = "GET",
+  corpo?: unknown,
+): Promise<Resposta> {
   let resposta: Response;
   try {
     resposta = await fetch(`${URL_DA_API}${caminho}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(corpo),
+      method: metodo,
+      headers: corpo === undefined ? undefined : { "Content-Type": "application/json" },
+      body: corpo === undefined ? undefined : JSON.stringify(corpo),
       credentials: "include",
     });
   } catch {

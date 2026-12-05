@@ -37,6 +37,7 @@ jobs:
       POSTGRES_HOST: localhost
       POSTGRES_PORT: "5432"
       DATABASE_URL: postgresql://estudaaqui:estudaaqui_ci@localhost:5432/estudaaqui
+      DATABASE_URL_TESTE: postgresql+psycopg://estudaaqui:estudaaqui_ci@localhost:5432/estudaaqui_teste
       JWT_SEGREDO: segredo-apenas-para-ci
       UPLOADS_DIR: ./uploads
     steps:

@@ -56,7 +56,7 @@ Cada entrega é descrita como **o que o usuário consegue fazer** ao final. Os c
 | 1.1 | **Entrar e sair do sistema** | Qualquer usuário acessa com e-mail e senha e sai com segurança. | Credenciais corretas entram; incorretas exibem mensagem clara; sessão pode ser encerrada. |
 | 1.2 | **Recuperar senha** | Quem esqueceu a senha solicita a redefinição e cria uma nova. | Usuário recebe orientação de redefinição e consegue entrar com a nova senha. |
 | 1.3 | **Perfis de acesso** | Ao entrar, cada usuário é levado à sua área (Administrador, Professor ou Aluno) e só enxerga as opções do seu perfil. | Um aluno não consegue abrir telas de professor ou administrador, e vice-versa. |
-| 1.4 | **Cadastro de professores** | O administrador cadastra, edita, consulta e inativa professores. | Professor cadastrado consegue entrar; inativado não consegue mais entrar. |
+| 1.4 | **Cadastro de professores** | O administrador cadastra, edita, consulta, inativa e reativa professores. | O professor troca a senha provisória e entra novamente para acessar sua área. A inativação bloqueia o login e encerra as sessões abertas. |
 | 1.5 | **Cadastro de matérias** | O administrador cadastra matérias e define **um professor responsável** por cada uma. | O sistema impede que um mesmo professor seja responsável por duas matérias ou que uma matéria tenha dois responsáveis. |
 | 1.6 | **Cadastro de turmas** | O administrador cadastra turmas e escolhe **quais matérias** cada turma cursa. | Uma turma lista suas matérias; uma matéria pode estar em várias turmas. |
 | 1.7 | **Cadastro de alunos** | O administrador cadastra alunos individualmente e os **vincula a uma ou mais turmas**. | Aluno aparece na lista da turma; pode ser movido ou removido de uma turma. |
